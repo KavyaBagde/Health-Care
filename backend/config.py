@@ -22,11 +22,7 @@ class Config:
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
     GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
-    STREAM_API_KEY = os.getenv("STREAM_API_KEY", "")
-    STREAM_API_SECRET = os.getenv("STREAM_API_SECRET", "")
-    STREAM_CHAT_TYPE = os.getenv("STREAM_CHAT_TYPE", "messaging")
-    STREAM_CALL_TYPE = os.getenv("STREAM_CALL_TYPE", "default")
     FRONTEND_URLS = os.getenv(
         "FRONTEND_URLS",
-        "http://localhost:5173,http://localhost:5174,http://localhost:5175",
+        "http://localhost:5173,http://localhost:5175",
     ).split(",")

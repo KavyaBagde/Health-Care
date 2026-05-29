@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required
 
 from controllers.health_history_controller import clear_history_recommendations, upsert_history
 from database import db
-from models import Appointment, Doctor, HealthHistory
+from models import HealthHistory
 from utils.auth import current_user, role_required
 from utils.response import error_response, success_response
 from utils.upload import save_uploaded_file
@@ -20,15 +20,9 @@ def list_history():
 
 
 @health_history_bp.get("/all")
-@role_required("doctor", "admin")
+@role_required("admin")
 def list_all_history():
-    user = current_user()
-    if user.role == "admin":
-        histories = HealthHistory.query.order_by(HealthHistory.created_at.desc()).all()
-    else:
-        doctor = Doctor.query.filter_by(user_id=user.id).first()
-        patient_ids = [appointment.patient_id for appointment in Appointment.query.filter_by(doctor_id=doctor.id).all()] if doctor else []
-        histories = HealthHistory.query.filter(HealthHistory.user_id.in_(patient_ids)).order_by(HealthHistory.created_at.desc()).all() if patient_ids else []
+    histories = HealthHistory.query.order_by(HealthHistory.created_at.desc()).all()
     return success_response([history.to_dict() for history in histories])
 
 

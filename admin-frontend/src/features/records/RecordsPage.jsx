@@ -15,7 +15,7 @@ export default function RecordsPage() {
       {records.map((record) => (
         <div key={record.id} className="glass-card">
           <h3 className="text-xl font-bold">{record.cause_name}</h3>
-          <p className="mt-1 text-sm text-slate-500">{record.affected_duration} • Diagnosed by {record.diagnosed_by}</p>
+          <p className="mt-1 text-sm text-slate-500">{record.affected_duration} - Diagnosed by {record.diagnosed_by}</p>
           <p className="mt-3 text-sm text-slate-600">{record.notes || "No notes added."}</p>
           {record.report_file_path ? (
             <a

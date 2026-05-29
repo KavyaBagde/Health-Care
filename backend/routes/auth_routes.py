@@ -2,7 +2,7 @@ from flask import Blueprint, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from controllers.auth_controller import build_auth_payload, register_user
-from models import Doctor, User
+from models import User
 from utils.response import error_response, success_response
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -28,11 +28,6 @@ def login():
     user = User.query.filter_by(email=(data.get("email") or "").lower()).first()
     if not user or not user.check_password(data.get("password", "")):
         return error_response("Invalid email or password", 401)
-
-    if user.role == "doctor":
-        doctor = Doctor.query.filter_by(user_id=user.id).first()
-        if doctor and doctor.status != "approved":
-            return error_response("Doctor account is awaiting admin approval", 403)
 
     return success_response(build_auth_payload(user), "Login successful")
 

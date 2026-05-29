@@ -2,13 +2,7 @@ import { useEffect, useState } from "react";
 import EmptyState from "../../components/common/EmptyState";
 import LoadingState from "../../components/common/LoadingState";
 import api from "../../lib/api";
-
-const TIME_OPTIONS = [
-  { key: "morning", label: "Morning", time: "9:00 AM" },
-  { key: "afternoon", label: "Afternoon", time: "1:00 PM" },
-  { key: "evening", label: "Evening", time: "5:30 PM" },
-  { key: "night", label: "Night", time: "8:30 PM" }
-];
+import { formatReminderTime, getReminderTimes, normalizeTimeValue } from "./reminderUtils";
 
 const initialForm = {
   medicine_name: "",
@@ -29,6 +23,7 @@ export default function MedicinePage() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
+  const [timeInput, setTimeInput] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -41,18 +36,29 @@ export default function MedicinePage() {
     load();
   }, []);
 
-  const toggleTime = (slot) => {
-    const current = Array.isArray(form.time_of_day) ? form.time_of_day : [];
-    const next = current.includes(slot)
-      ? current.filter((item) => item !== slot)
-      : [...current, slot];
-    setForm({ ...form, time_of_day: next });
+  const addTime = () => {
+    const normalized = normalizeTimeValue(timeInput);
+    if (!normalized) {
+      setError("Choose a valid reminder time.");
+      return;
+    }
+    if (form.time_of_day.includes(normalized)) {
+      setError("That reminder time is already added.");
+      return;
+    }
+    setError("");
+    setForm({ ...form, time_of_day: [...form.time_of_day, normalized].sort() });
+    setTimeInput("");
   };
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const removeTime = (value) => {
+    setForm({ ...form, time_of_day: form.time_of_day.filter((item) => item !== value) });
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
     if (!form.time_of_day.length) {
-      setError("Select at least one reminder slot.");
+      setError("Add at least one reminder time.");
       return;
     }
     setError("");
@@ -63,6 +69,7 @@ export default function MedicinePage() {
       await api.post("/api/medicines", form);
     }
     setForm(initialForm);
+    setTimeInput("");
     setEditingId(null);
     setSaving(false);
     load();
@@ -78,7 +85,7 @@ export default function MedicinePage() {
   return (
     <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
       <form onSubmit={submit} className="glass-card p-6">
-        <h2 className="text-2xl font-bold">Daily Medicine Reminder</h2>
+        <h2 className="text-2xl font-bold">Medicine Reminder Schedule</h2>
         <div className="mt-5 space-y-3">
           <input className="input" placeholder="Medicine name" required value={form.medicine_name} onChange={(e) => setForm({ ...form, medicine_name: e.target.value })} />
           <input className="input" placeholder="Dose amount" required value={form.dose_amount} onChange={(e) => setForm({ ...form, dose_amount: e.target.value })} />
@@ -87,25 +94,24 @@ export default function MedicinePage() {
             <option value="after_meal">After meal</option>
           </select>
           <div>
-            <p className="mb-2 text-sm font-semibold text-slate-700">Reminder slots</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {TIME_OPTIONS.map((option) => {
-                const selected = form.time_of_day.includes(option.key);
-                return (
-                  <label
-                    key={option.key}
-                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition ${
-                      selected ? "border-blue-400 bg-blue-50" : "border-slate-200 bg-white"
-                    }`}
-                  >
-                    <input type="checkbox" checked={selected} onChange={() => toggleTime(option.key)} />
-                    <div>
-                      <p className="font-semibold text-slate-900">{option.label}</p>
-                      <p className="text-xs text-slate-500">Default time: {option.time}</p>
-                    </div>
-                  </label>
-                );
-              })}
+            <p className="mb-2 text-sm font-semibold text-slate-700">Exact reminder times</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <input className="input" type="time" value={timeInput} onChange={(e) => setTimeInput(e.target.value)} />
+              <button type="button" className="btn-secondary sm:w-auto" onClick={addTime}>Add time</button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {form.time_of_day.length ? form.time_of_day.map((time) => (
+                <button
+                  key={time}
+                  type="button"
+                  className="rounded-full bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700"
+                  onClick={() => removeTime(time)}
+                >
+                  {formatReminderTime(time)} x
+                </button>
+              )) : (
+                <p className="text-sm text-slate-500">Add one or more clock times for this medicine.</p>
+              )}
             </div>
           </div>
           <select className="input" value={form.repeat_type} onChange={(e) => setForm({ ...form, repeat_type: e.target.value })}>
@@ -141,16 +147,13 @@ export default function MedicinePage() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <h3 className="text-xl font-bold text-slate-900">{item.medicine_name}</h3>
-                  <p className="mt-1 text-sm text-slate-500">{item.dose_amount} • {item.meal_timing.replace("_", " ")}</p>
+                  <p className="mt-1 text-sm text-slate-500">{item.dose_amount} - {item.meal_timing.replace("_", " ")}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {(item.time_of_day || []).map((slot) => {
-                      const details = TIME_OPTIONS.find((option) => option.key === slot);
-                      return (
-                        <span key={slot} className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                          {details?.label || slot} {details ? `• ${details.time}` : ""}
-                        </span>
-                      );
-                    })}
+                    {getReminderTimes(item).map((time) => (
+                      <span key={time} className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                        {formatReminderTime(time)}
+                      </span>
+                    ))}
                   </div>
                   <p className="mt-2 text-sm text-slate-500">Repeat: {item.repeat_type.replace("_", " ")} {item.custom_days ? `(${item.custom_days})` : ""}</p>
                   <p className="mt-1 text-sm text-slate-500">From {item.start_date} to {item.end_date || "ongoing"}</p>
@@ -164,8 +167,9 @@ export default function MedicinePage() {
                     setEditingId(item.id);
                     setForm({
                       ...item,
-                      time_of_day: Array.isArray(item.time_of_day) ? item.time_of_day : []
+                      time_of_day: getReminderTimes(item)
                     });
+                    setTimeInput("");
                   }}
                 >
                   Edit

@@ -30,10 +30,10 @@ export default function LoginPage() {
         <div className="glass-card hidden p-10 lg:block">
           <p className="text-sm uppercase tracking-[0.3em] text-cyan-600">MediMate</p>
           <h1 className="mt-4 text-5xl font-extrabold leading-tight text-slate-900">
-            Personal healthcare management built around daily clarity.
+            A focused medicine reminder app built around daily clarity.
           </h1>
           <p className="mt-5 max-w-xl text-slate-600">
-            Track medicines, save history, connect with doctors, and use an AI assistant with safe guidance.
+            Track medicines, get fullscreen dose alerts, save health history, and use an AI assistant with safe guidance.
           </p>
         </div>
         <form onSubmit={onSubmit} className="glass-card w-full p-8">

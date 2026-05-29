@@ -19,6 +19,6 @@ def recommended_exercises():
     return success_response(
         {
             "items": data,
-            "warning": "Consult doctor before starting any exercise.",
+            "warning": "Follow your care plan and start gently before any new exercise.",
         }
     )

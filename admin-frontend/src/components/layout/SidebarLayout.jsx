@@ -3,10 +3,9 @@ import { useAuth } from "../../context/AuthContext";
 
 const items = [
   { to: "/", label: "Dashboard" },
-  { to: "/users", label: "Manage Users" },
-  { to: "/doctors", label: "Manage Doctors" },
-  { to: "/records", label: "Health Records" },
-  { to: "/appointments", label: "Appointments" }
+  { to: "/users", label: "Users" },
+  { to: "/reminders", label: "Reminders" },
+  { to: "/records", label: "Health Records" }
 ];
 
 export default function SidebarLayout() {
@@ -17,7 +16,7 @@ export default function SidebarLayout() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
       <aside className="bg-slate-950 p-6 text-white">
-        <h1 className="text-2xl font-extrabold">Admin Control</h1>
+        <h1 className="text-2xl font-extrabold">Reminder Admin</h1>
         <nav className="mt-8 space-y-2">
           {items.map((item) => (
             <Link key={item.to} to={item.to} className={`block rounded-2xl px-4 py-3 ${pathname === item.to ? "bg-white/15" : "text-slate-300 hover:bg-white/10"}`}>{item.label}</Link>

@@ -1,12 +1,12 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import ReminderAlertSystem from "../../features/medicines/ReminderAlertSystem";
 
 const items = [
   { to: "/", label: "Dashboard" },
-  { to: "/medicines", label: "Daily Medicine Reminder" },
+  { to: "/medicines", label: "Medicine Reminders" },
   { to: "/history", label: "Health History" },
   { to: "/exercises", label: "Recommended Exercise" },
-  { to: "/doctors", label: "Doctor Connect" },
   { to: "/chatbot", label: "AI Chatbot" },
   { to: "/profile", label: "Profile" }
 ];
@@ -18,10 +18,11 @@ export default function SidebarLayout() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[280px_1fr]">
+      <ReminderAlertSystem />
       <aside className="border-b border-white/80 bg-slate-950 px-6 py-8 text-white lg:border-b-0 lg:border-r">
         <div>
           <p className="text-xs uppercase tracking-[0.3em] text-cyan-200">MediMate</p>
-          <h1 className="mt-2 text-2xl font-extrabold">Health Companion</h1>
+          <h1 className="mt-2 text-2xl font-extrabold">Medicine Reminder</h1>
           <p className="mt-3 text-sm text-slate-300">Welcome back, {user?.name}</p>
         </div>
         <nav className="mt-8 space-y-2">
